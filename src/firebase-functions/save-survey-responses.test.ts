@@ -301,6 +301,29 @@ describe('SaveSurveyResponsesParamsSchema', () => {
     });
     expect(result.success).toBe(false);
     if (!result.success) {
+      expect(result.error.issues).toMatchObject([
+        {
+          code: 'invalid_union',
+          path: ['surveyResponses', 'surveyData', 'specificId'],
+        },
+      ]);
+    }
+  });
+
+  it('rejects specificId 0 for a specific part', () => {
+    const result = SaveSurveyResponsesParamsSchema.safeParse({
+      surveyResponses: {
+        ...validParams.surveyResponses,
+        surveyData: {
+          ...validParams.surveyResponses.surveyData,
+          isGeneral: false,
+          specificId: 0,
+          userType: 'parent',
+        },
+      },
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
       expect(result.error.issues).toEqual([
         {
           code: 'invalid_type',
@@ -326,13 +349,32 @@ describe('SaveSurveyResponsesParamsSchema', () => {
     });
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues).toEqual([
+      expect(result.error.issues).toMatchObject([
         {
-          code: 'invalid_type',
-          expected: 'string',
-          message: 'Invalid input: expected string, received number',
+          code: 'invalid_union',
           path: ['surveyResponses', 'surveyData', 'specificId'],
         },
+      ]);
+    }
+  });
+
+  it('rejects a non-zero numeric specificId for a general part', () => {
+    const result = SaveSurveyResponsesParamsSchema.safeParse({
+      surveyResponses: {
+        ...validParams.surveyResponses,
+        surveyData: {
+          ...validParams.surveyResponses.surveyData,
+          isGeneral: true,
+          specificId: 12,
+        },
+      },
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.path).toEqual([
+        'surveyResponses',
+        'surveyData',
+        'specificId',
       ]);
     }
   });

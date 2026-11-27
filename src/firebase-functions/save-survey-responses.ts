@@ -91,7 +91,7 @@ export const SaveSurveyResponsesParamsSchema = z
          * Omitted by current clients.
          */
         versionId: NonEmptyStringSchema.optional(),
-        specificId: z.union([NonEmptyStringSchema, z.number()]),
+        specificId: z.union([NonEmptyStringSchema, z.literal(0)]),
         responses: z.record(
           z.string(),
           z.union([SurveyAnswerSchema, z.null()]),
