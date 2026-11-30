@@ -49,6 +49,11 @@ export type SavedFormResponse = {
   formVersion: string;
   status: 'draft' | 'complete';
   responses: Record<string, unknown>;
+  /**
+   * Page left open, matching the dashboard form's current page.
+   * Absent on responses saved before this field existed.
+   */
+  pageIndex?: number;
 };
 
 /** Result type for `loadFormDefinitions` Firebase Function. */
