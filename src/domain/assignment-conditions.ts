@@ -7,6 +7,7 @@ import { makeTooSmallIssue } from '../util/issues';
  */
 const EqualityOperatorSchema = z.enum(['EQUAL', 'NOT_EQUAL']);
 
+/** The full operator set, used by `age` and `ageMonths` comparisons. */
 const ComparisonOperatorSchema = z.enum([
   'LESS_THAN',
   'GREATER_THAN',
@@ -100,10 +101,15 @@ export const AssignmentConditionsSchema = z.object({
     .optional(),
 });
 
+/** Inferred type of {@link AssignmentConditionRuleSchema}. */
 export type AssignmentConditionRule = z.infer<
   typeof AssignmentConditionRuleSchema
 >;
+
+/** Inferred type of {@link AssignmentConditionGroupSchema}. */
 export type AssignmentConditionGroup = z.infer<
   typeof AssignmentConditionGroupSchema
 >;
+
+/** Inferred type of {@link AssignmentConditionsSchema}. */
 export type AssignmentConditions = z.infer<typeof AssignmentConditionsSchema>;
