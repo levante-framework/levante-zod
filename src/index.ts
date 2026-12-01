@@ -131,14 +131,26 @@ const AdminDataSchema = z.object({
   administrationsCreated: z.array(z.string()),
 });
 
-// Structure for Assessment Condition Rules within Administrations
+/**
+ * Loose legacy shape for assessment condition rules within Administrations.
+ *
+ * @deprecated Kept only for {@link AssessmentSchema}. The dashboard payload is
+ * modeled strictly by {@link AssignmentConditionRuleSchema}; prefer that. Remove
+ * once `AssessmentSchema` is refactored to the new schema.
+ */
 const AssessmentConditionRuleSchema = z.object({
   field: z.string(),
   op: z.string(),
   value: z.union([z.string(), z.number(), z.boolean(), z.null()]),
 });
 
-// Structure for Assessment Conditions within Administrations
+/**
+ * Loose legacy shape for assessment conditions within Administrations.
+ *
+ * @deprecated Kept only for {@link AssessmentSchema}. The dashboard payload is
+ * modeled strictly by {@link AssignmentConditionsSchema}; prefer that. Remove
+ * once `AssessmentSchema` is refactored to the new schema.
+ */
 const AssessmentConditionsSchema = z.object({
   assigned: z.record(z.string(), z.unknown()),
   conditions: z.array(AssessmentConditionRuleSchema),
@@ -551,9 +563,11 @@ export {
 };
 export type AdminDataType = z.infer<typeof AdminDataSchema>;
 export type AdministrationType = z.infer<typeof AdministrationSchema>;
+/** @deprecated Prefer {@link AssignmentConditionRule}. See {@link AssessmentConditionRuleSchema}. */
 export type AssessmentConditionRuleType = z.infer<
   typeof AssessmentConditionRuleSchema
 >;
+/** @deprecated Prefer {@link AssignmentConditions}. See {@link AssessmentConditionsSchema}. */
 export type AssessmentConditionsType = z.infer<
   typeof AssessmentConditionsSchema
 >;
