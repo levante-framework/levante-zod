@@ -71,6 +71,87 @@ describe('SaveOrgInformationParamsSchema', () => {
     expect(result).toEqual(validParams);
   });
 
+  it('accepts pageIndex 0', () => {
+    expect(
+      SaveOrgInformationParamsSchema.parse({
+        ...validParams,
+        pageIndex: 0,
+      }),
+    ).toEqual({
+      ...validParams,
+      pageIndex: 0,
+    });
+  });
+
+  it('accepts a later pageIndex', () => {
+    expect(
+      SaveOrgInformationParamsSchema.parse({
+        ...validParams,
+        pageIndex: 2,
+      }),
+    ).toEqual({
+      ...validParams,
+      pageIndex: 2,
+    });
+  });
+
+  it('rejects a negative pageIndex', () => {
+    const result = SaveOrgInformationParamsSchema.safeParse({
+      ...validParams,
+      pageIndex: -1,
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues).toEqual([
+        {
+          code: 'too_small',
+          inclusive: true,
+          message: 'Too small: expected number to be >=0',
+          minimum: 0,
+          origin: 'number',
+          path: ['pageIndex'],
+        },
+      ]);
+    }
+  });
+
+  it('rejects a fractional pageIndex', () => {
+    const result = SaveOrgInformationParamsSchema.safeParse({
+      ...validParams,
+      pageIndex: 1.5,
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues).toEqual([
+        {
+          code: 'invalid_type',
+          expected: 'int',
+          format: 'safeint',
+          message: 'Invalid input: expected int, received number',
+          path: ['pageIndex'],
+        },
+      ]);
+    }
+  });
+
+  it('rejects a string pageIndex', () => {
+    const result = SaveOrgInformationParamsSchema.safeParse({
+      ...validParams,
+      pageIndex: '2',
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues).toEqual([
+        {
+          code: 'invalid_type',
+          expected: 'number',
+          message: 'Invalid input: expected number, received string',
+          path: ['pageIndex'],
+        },
+      ]);
+    }
+  });
+
   it('rejects missing orgType', () => {
     const { orgType: _, ...rest } = validParams;
     const result = SaveOrgInformationParamsSchema.safeParse(rest);
