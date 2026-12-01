@@ -206,6 +206,42 @@ describe('AssignmentConditionsSchema', () => {
     expect(result.data).toEqual(conditions);
   });
 
+  it('accepts optional as a condition group rather than true', () => {
+    const conditions = {
+      assigned: {
+        op: 'AND',
+        conditions: [
+          { field: 'ageMonths', op: 'GREATER_THAN_OR_EQUAL', value: 66 },
+        ],
+      },
+      optional: {
+        op: 'OR',
+        conditions: [{ field: 'userType', op: 'EQUAL', value: 'parent' }],
+      },
+    };
+    const result = AssignmentConditionsSchema.safeParse(conditions);
+    expect(result.success).toBe(true);
+    expect(result.data).toEqual(conditions);
+  });
+
+  it('rejects a condition group whose op is not AND or OR', () => {
+    const result = AssignmentConditionsSchema.safeParse({
+      assigned: {
+        op: 'NAND',
+        conditions: [{ field: 'userType', op: 'EQUAL', value: 'student' }],
+      },
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues).toEqual([
+      {
+        code: 'invalid_value',
+        values: ['AND', 'OR'],
+        message: 'Invalid option: expected one of "AND"|"OR"',
+        path: ['assigned', 'op'],
+      },
+    ]);
+  });
+
   it('rejects an empty condition group', () => {
     const result = AssignmentConditionsSchema.safeParse({
       assigned: { op: 'AND', conditions: [] },
