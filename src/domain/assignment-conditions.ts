@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { makeTooSmallIssue } from '../util/issues';
 
 /**
  * Operators `evaluateCondition` implements. User type only uses equality.
@@ -69,10 +70,23 @@ export const AssignmentConditionRuleSchema = z.discriminatedUnion('field', [
 ]);
 
 /** `{ op, conditions }` as stored on `assigned` and, when not `true`, on `optional`. */
-export const AssignmentConditionGroupSchema = z.object({
-  op: z.enum(['AND', 'OR']),
-  conditions: z.array(AssignmentConditionRuleSchema).min(1),
-});
+export const AssignmentConditionGroupSchema = z
+  .object({
+    op: z.enum(['AND', 'OR']),
+    conditions: z.array(AssignmentConditionRuleSchema),
+  })
+  .superRefine((data, ctx) => {
+    if (data.conditions.length === 0) {
+      ctx.addIssue(
+        makeTooSmallIssue({
+          input: data.conditions,
+          minimum: 1,
+          origin: 'array',
+          path: ['conditions'],
+        }),
+      );
+    }
+  });
 
 /**
  * Conditions object on one assessment in the `upsertAdministration` payload.
