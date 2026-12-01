@@ -18,6 +18,10 @@ import {
   FunctionsErrorSchema,
 } from './firebase-functions/error';
 import {
+  GetOrgInformationStatusErrorSchema,
+  GetOrgInformationStatusParamsSchema,
+} from './firebase-functions/get-org-information-status';
+import {
   GetSiteOverviewErrorSchema,
   GetSiteOverviewParamsSchema,
 } from './firebase-functions/get-site-overview';
@@ -455,6 +459,14 @@ const CreateOrgSchema = OrgSchema.pick({
 });
 
 export type { AddUsersCsv, AddUsersCsvHeader } from './csv/add-users-csv';
+export type { AuthClaims, LegacyClaims } from './domain/auth-claims';
+export { AuthClaimsSchema, LegacyClaimsSchema } from './domain/auth-claims';
+export type { AdminRole, SuperAdminRole, UserRole } from './domain/user-role';
+export {
+  AdminRoleSchema,
+  SuperAdminRoleSchema,
+  UserRoleSchema,
+} from './domain/user-role';
 export {
   AddUsersCsvHeaderSchema,
   AddUsersCsvSchema,
@@ -484,6 +496,8 @@ export {
   DistrictSchema,
   FirebaseErrorSchema,
   FunctionsErrorSchema,
+  GetOrgInformationStatusErrorSchema,
+  GetOrgInformationStatusParamsSchema,
   GetSiteOverviewErrorSchema,
   GetSiteOverviewParamsSchema,
   GetSyncStatusErrorSchema,
@@ -576,6 +590,11 @@ export type {
   CreateUsersResult,
 } from './firebase-functions/users/create-users';
 export type DistrictType = z.infer<typeof DistrictSchema>;
+export type {
+  GetOrgInformationStatusError,
+  GetOrgInformationStatusParams,
+  GetOrgInformationStatusResult,
+} from './firebase-functions/get-org-information-status';
 export type {
   GetSiteOverviewError,
   GetSiteOverviewParams,
