@@ -8,6 +8,7 @@ import {
   LinkUsersCsvSchema,
 } from './csv/link-users-csv';
 import { combineUsersCsvIssues } from './csv/util';
+import { CoarseLocationSchema, H3CellSchema } from './domain/location';
 import {
   FirebaseErrorSchema,
   FunctionsErrorSchema,
@@ -89,7 +90,6 @@ import {
   LANGUAGE_OTHER,
   LanguageSelectionSchema,
 } from './languages/language-selection';
-import { CoarseLocationSchema, H3CellSchema } from './location';
 import { makeCustomIssue } from './util/issues';
 
 // Type alias for Firestore Timestamp
@@ -577,6 +577,7 @@ export type {
   CreateUsersResult,
 } from './firebase-functions/users/create-users';
 export type DistrictType = z.infer<typeof DistrictSchema>;
+export type { CoarseLocation, H3Cell } from './domain/location';
 export type {
   GetOrgInformationStatusError,
   GetOrgInformationStatusParams,
@@ -634,7 +635,6 @@ export type {
   Iso6391Alpha2,
   LanguageSelection,
 } from './languages/language-selection';
-export type { CoarseLocation, H3Cell } from './location';
 export type GroupType = z.infer<typeof GroupSchema>;
 export type LegalInfoType = z.infer<typeof LegalInfoSchema>;
 export type LegalType = z.infer<typeof LegalSchema>;
