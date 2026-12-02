@@ -48,6 +48,7 @@ const $validCoarseLocation = {
   schemaVersion: 'location_v1',
   h3: { baseline: $validCellRes5, effective: $validCell },
   population: { source: 'kontur', threshold: 20000 },
+  locationSource: 'gps',
   computedAt: '2024-01-01T00:00:00Z',
 };
 
@@ -369,6 +370,41 @@ describe('CoarseLocationSchema', () => {
       expect(issue.path).toEqual([]);
     },
   );
+
+  it('rejects a missing locationSource', () => {
+    const { locationSource: _locationSource, ...location } = $validCoarseLocation;
+    const result = CoarseLocationSchema.safeParse(location);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.length).toBe(1);
+    expect(result.error?.issues[0]).toEqual({
+      code: 'invalid_value',
+      values: ['gps', 'map', 'city_postal', 'unknown'],
+      message:
+        'Invalid option: expected one of "gps"|"map"|"city_postal"|"unknown"',
+      path: ['locationSource'],
+    });
+  });
+
+  it('accepts an explicit unknown locationSource', () => {
+    const location = { ...$validCoarseLocation, locationSource: 'unknown' };
+    expect(CoarseLocationSchema.parse(location)).toEqual(location);
+  });
+
+  it('rejects a locationSource outside the enum', () => {
+    const result = CoarseLocationSchema.safeParse({
+      ...$validCoarseLocation,
+      locationSource: 'ip',
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.length).toBe(1);
+    expect(result.error?.issues[0]).toEqual({
+      code: 'invalid_value',
+      values: ['gps', 'map', 'city_postal', 'unknown'],
+      message:
+        'Invalid option: expected one of "gps"|"map"|"city_postal"|"unknown"',
+      path: ['locationSource'],
+    });
+  });
 
   it('rejects an invalid schemaVersion', () => {
     const result = CoarseLocationSchema.safeParse({
