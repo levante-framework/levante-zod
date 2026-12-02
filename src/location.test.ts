@@ -372,7 +372,8 @@ describe('CoarseLocationSchema', () => {
   );
 
   it('rejects a missing locationSource', () => {
-    const { locationSource: _locationSource, ...location } = $validCoarseLocation;
+    const { locationSource: _locationSource, ...location } =
+      $validCoarseLocation;
     const result = CoarseLocationSchema.safeParse(location);
     expect(result.success).toBe(false);
     expect(result.error?.issues.length).toBe(1);
