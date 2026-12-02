@@ -1,6 +1,6 @@
 import { cellToLatLng, getResolution, isValidCell } from 'h3-js';
 import * as z from 'zod';
-import { NonEmptyStringSchema } from './shared/non-empty-string';
+import { NonEmptyStringSchema } from '../shared/non-empty-string';
 
 /**
  * Max allowed deviation, in decimal degrees, between a cell's stored `center`
