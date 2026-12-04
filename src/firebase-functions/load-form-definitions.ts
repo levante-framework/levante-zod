@@ -62,7 +62,8 @@ export type LoadFormDefinitionsResult = {
   versionId: string;
   versionNumber: number;
   formDescription: string;
-  fieldsDescription: Record<string, string>;
+  // optional for surveys - fields documented in airtable
+  fieldsDescription?: Record<string, string>;
   generalPrompt: string;
   sectionInfo: FormSectionInfo[];
   fullFields: InformationFormField[];
