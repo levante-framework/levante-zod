@@ -34,6 +34,7 @@ export const SurveyResponseValueSchema = z.union([
 /** Inferred type of {@link SurveyResponseValueSchema}. */
 export type SurveyResponseValue = z.infer<typeof SurveyResponseValueSchema>;
 
+/** One answer: its value plus the time it was recorded. */
 const SurveyAnswerSchema = z.object({
   responseValue: SurveyResponseValueSchema,
   responseTime: z.iso.datetime(),
