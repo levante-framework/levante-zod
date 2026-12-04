@@ -2,6 +2,16 @@ import * as z from 'zod';
 import { LanguageSelectionSchema } from '../languages/language-selection';
 import { NonEmptyStringSchema } from '../shared/non-empty-string';
 
+/** A single scalar survey answer. */
+const SurveyResponseScalarSchema = z.union([
+  z.string(),
+  z.number(),
+  z.boolean(),
+]);
+
+/** Inferred type of {@link SurveyResponseScalarSchema}. */
+export type SurveyResponseScalar = z.infer<typeof SurveyResponseScalarSchema>;
+
 /**
  * Value stored for one survey question.
  *
@@ -13,21 +23,6 @@ import { NonEmptyStringSchema } from '../shared/non-empty-string';
  * a scalar, a list of scalars, or that matrix object. A cell inside a matrix
  * object is a scalar, not another object.
  */
-export type SurveyResponseScalar = string | number | boolean;
-
-export type SurveyResponseValue =
-  | SurveyResponseScalar
-  | SurveyResponseScalar[]
-  | Record<string, SurveyResponseScalar>
-  | z.infer<typeof LanguageSelectionSchema>
-  | null;
-
-const SurveyResponseScalarSchema = z.union([
-  z.string(),
-  z.number(),
-  z.boolean(),
-]);
-
 export const SurveyResponseValueSchema = z.union([
   SurveyResponseScalarSchema,
   z.array(SurveyResponseScalarSchema),
@@ -35,6 +30,9 @@ export const SurveyResponseValueSchema = z.union([
   z.record(z.string(), SurveyResponseScalarSchema),
   z.null(),
 ]);
+
+/** Inferred type of {@link SurveyResponseValueSchema}. */
+export type SurveyResponseValue = z.infer<typeof SurveyResponseValueSchema>;
 
 const SurveyAnswerSchema = z.object({
   responseValue: SurveyResponseValueSchema,
