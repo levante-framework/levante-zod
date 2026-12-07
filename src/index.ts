@@ -268,18 +268,6 @@ const AssignmentAssessmentSchema = z.object({
   name: z.string(),
 });
 
-// Structure for Claims within UserClaims
-// @CC: "I guess we still need this because we haven't gotten around to it
-// yet - but we are going to remove the use of the userClaims collection
-// entirely (we should be relying on custom auth claims instead)"
-const ClaimsSchema = z.object({
-  adminOrgs: OrgRefMapSchema,
-  adminUid: z.string().optional(),
-  minimalAdminOrgs: OrgRefMapSchema,
-  roarUid: z.string().optional(),
-  super_admin: z.boolean(),
-});
-
 // Interface for documents in the `classes` collection
 const ClassSchema = z.object({
   archived: z.boolean(),
@@ -409,13 +397,6 @@ const StatSchema = z.object({
   survey: z.record(z.string(), z.number()),
 });
 
-// Interface for documents in the `userClaims` collection
-const UserClaimsSchema = z.object({
-  claims: ClaimsSchema,
-  lastUpdated: z.number(),
-  testData: z.boolean().optional(),
-});
-
 // Interface for documents in the `users` collection
 const UserSchema = z.object({
   adminData: AdminDataSchema.optional(),
@@ -496,7 +477,6 @@ export {
   AssignmentConditionGroupSchema,
   AssignmentConditionRuleSchema,
   AssignmentConditionsSchema,
-  ClaimsSchema,
   ClassSchema,
   CoarseLocationSchema,
   CreateClassSchema,
@@ -563,7 +543,6 @@ export {
   UpsertTaskParamsSchema,
   UpsertVariantParamSpecErrorSchema,
   UpsertVariantParamSpecParamsSchema,
-  UserClaimsSchema,
   UserLegalSchema,
   UserSchema,
 };
@@ -587,7 +566,6 @@ export type AssignedOrgType = z.infer<typeof AssignedOrgSchema>;
 export type AssignmentAssessmentType = z.infer<
   typeof AssignmentAssessmentSchema
 >;
-export type ClaimsType = z.infer<typeof ClaimsSchema>;
 export type ClassType = z.infer<typeof ClassSchema>;
 export type CreateClassType = z.infer<typeof CreateClassSchema>;
 export type CreateDistrictType = z.infer<typeof CreateDistrictSchema>;
@@ -720,7 +698,6 @@ export type {
   UpdateUsersInfoParams,
   UpdateUsersInfoResult,
 } from './firebase-functions/users/update-users-info';
-export type UserClaimsType = z.infer<typeof UserClaimsSchema>;
 export type UserLegalType = z.infer<typeof UserLegalSchema>;
 export type UserType = z.infer<typeof UserSchema>;
 export type ZodIssue = z.core.$ZodIssue;
