@@ -49,6 +49,11 @@ export type SavedFormResponse = {
   formVersion: string;
   status: 'draft' | 'complete';
   responses: Record<string, unknown>;
+  /**
+   * Page left open, matching the dashboard form's current page.
+   * Absent on responses saved before this field existed.
+   */
+  pageIndex?: number;
 };
 
 /** Result type for `loadFormDefinitions` Firebase Function. */
@@ -57,7 +62,8 @@ export type LoadFormDefinitionsResult = {
   versionId: string;
   versionNumber: number;
   formDescription: string;
-  fieldsDescription: Record<string, string>;
+  // optional for surveys - fields documented in airtable
+  fieldsDescription?: Record<string, string>;
   generalPrompt: string;
   sectionInfo: FormSectionInfo[];
   fullFields: InformationFormField[];

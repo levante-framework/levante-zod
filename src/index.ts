@@ -9,9 +9,19 @@ import {
 } from './csv/link-users-csv';
 import { combineUsersCsvIssues } from './csv/util';
 import {
+  AssignmentConditionGroupSchema,
+  AssignmentConditionRuleSchema,
+  AssignmentConditionsSchema,
+} from './domain/assignment-conditions';
+import { CoarseLocationSchema, H3CellSchema } from './domain/location';
+import {
   FirebaseErrorSchema,
   FunctionsErrorSchema,
 } from './firebase-functions/error';
+import {
+  GetOrgInformationStatusErrorSchema,
+  GetOrgInformationStatusParamsSchema,
+} from './firebase-functions/get-org-information-status';
 import {
   GetSiteOverviewErrorSchema,
   GetSiteOverviewParamsSchema,
@@ -28,6 +38,10 @@ import {
   SaveOrgInformationErrorSchema,
   SaveOrgInformationParamsSchema,
 } from './firebase-functions/save-org-information';
+import {
+  SaveSurveyResponsesParamsSchema,
+  SurveyResponseValueSchema,
+} from './firebase-functions/save-survey-responses';
 import {
   CreateTaskVariantErrorSchema,
   CreateTaskVariantParamsSchema,
@@ -93,7 +107,6 @@ import {
   LANGUAGE_OTHER,
   LanguageSelectionSchema,
 } from './languages/language-selection';
-import { CoarseLocationSchema, H3CellSchema } from './location';
 import { makeCustomIssue } from './util/issues';
 
 /** Schema for organization references used in multiple places. @deprecated */
@@ -107,14 +120,26 @@ const OrgRefMapSchema = z.object({
   schools: z.array(z.string()),
 });
 
-/** Schema for Assessment Condition Rules within Administrations. @deprecated */
+/**
+ * Loose legacy shape for assessment condition rules within Administrations.
+ *
+ * @deprecated Kept only for {@link AssessmentSchema}. The dashboard payload is
+ * modeled strictly by {@link AssignmentConditionRuleSchema}; prefer that. Remove
+ * once `AssessmentSchema` is refactored to the new schema.
+ */
 const AssessmentConditionRuleSchema = z.object({
   field: z.string(),
   op: z.string(),
   value: z.union([z.string(), z.number(), z.boolean(), z.null()]),
 });
 
-/** Schema for Assessment Conditions within Administrations. @deprecated */
+/**
+ * Loose legacy shape for assessment conditions within Administrations.
+ *
+ * @deprecated Kept only for {@link AssessmentSchema}. The dashboard payload is
+ * modeled strictly by {@link AssignmentConditionsSchema}; prefer that. Remove
+ * once `AssessmentSchema` is refactored to the new schema.
+ */
 const AssessmentConditionsSchema = z.object({
   assigned: z.record(z.string(), z.unknown()),
   conditions: z.array(AssessmentConditionRuleSchema),
@@ -416,6 +441,14 @@ const CreateOrgSchema = OrgSchema.pick({
 });
 
 export type { AddUsersCsv, AddUsersCsvHeader } from './csv/add-users-csv';
+export type { AuthClaims, LegacyClaims } from './domain/auth-claims';
+export { AuthClaimsSchema, LegacyClaimsSchema } from './domain/auth-claims';
+export type { AdminRole, SuperAdminRole, UserRole } from './domain/user-role';
+export {
+  AdminRoleSchema,
+  SuperAdminRoleSchema,
+  UserRoleSchema,
+} from './domain/user-role';
 export {
   AddUsersCsvHeaderSchema,
   AddUsersCsvSchema,
@@ -426,6 +459,9 @@ export {
   AssessmentSchema,
   AssignedOrgSchema,
   AssignmentAssessmentSchema,
+  AssignmentConditionGroupSchema,
+  AssignmentConditionRuleSchema,
+  AssignmentConditionsSchema,
   ClaimsSchema,
   ClassSchema,
   CoarseLocationSchema,
@@ -442,6 +478,8 @@ export {
   DistrictSchema,
   FirebaseErrorSchema,
   FunctionsErrorSchema,
+  GetOrgInformationStatusErrorSchema,
+  GetOrgInformationStatusParamsSchema,
   GetSiteOverviewErrorSchema,
   GetSiteOverviewParamsSchema,
   GetSyncStatusErrorSchema,
@@ -478,8 +516,10 @@ export {
   ReadOrgSchema,
   SaveOrgInformationErrorSchema,
   SaveOrgInformationParamsSchema,
+  SaveSurveyResponsesParamsSchema,
   SchoolSchema,
   StatSchema,
+  SurveyResponseValueSchema,
   TimestampSchema,
   UpdateTaskVariantErrorSchema,
   UpdateTaskVariantParamsSchema,
@@ -496,16 +536,21 @@ export {
 };
 /** Inferred type of {@link AdministrationSchema}. @deprecated */
 export type AdministrationType = z.infer<typeof AdministrationSchema>;
-/** Inferred type of {@link AssessmentConditionRuleSchema}. @deprecated */
+/** @deprecated Prefer {@link AssignmentConditionRule}. See {@link AssessmentConditionRuleSchema}. */
 export type AssessmentConditionRuleType = z.infer<
   typeof AssessmentConditionRuleSchema
 >;
-/** Inferred type of {@link AssessmentConditionsSchema}. @deprecated */
+/** @deprecated Prefer {@link AssignmentConditions}. See {@link AssessmentConditionsSchema}. */
 export type AssessmentConditionsType = z.infer<
   typeof AssessmentConditionsSchema
 >;
 /** Inferred type of {@link AssessmentSchema}. @deprecated */
 export type AssessmentType = z.infer<typeof AssessmentSchema>;
+export type {
+  AssignmentConditionGroup,
+  AssignmentConditionRule,
+  AssignmentConditions,
+} from './domain/assignment-conditions';
 /** Inferred type of {@link AssignedOrgSchema}. @deprecated */
 export type AssignedOrgType = z.infer<typeof AssignedOrgSchema>;
 /** Inferred type of {@link AssignmentAssessmentSchema}. @deprecated */
@@ -543,6 +588,12 @@ export type {
 } from './firebase-functions/users/create-users';
 /** Inferred type of {@link DistrictSchema}. @deprecated */
 export type DistrictType = z.infer<typeof DistrictSchema>;
+export type { CoarseLocation, H3Cell } from './domain/location';
+export type {
+  GetOrgInformationStatusError,
+  GetOrgInformationStatusParams,
+  GetOrgInformationStatusResult,
+} from './firebase-functions/get-org-information-status';
 export type {
   GetSiteOverviewError,
   GetSiteOverviewParams,
@@ -566,6 +617,12 @@ export type {
   SaveOrgInformationParams,
   SaveOrgInformationResult,
 } from './firebase-functions/save-org-information';
+export type {
+  SaveSurveyResponsesParams,
+  SaveSurveyResponsesResult,
+  SurveyResponseScalar,
+  SurveyResponseValue,
+} from './firebase-functions/save-survey-responses';
 export type {
   GetTaskVariantRevisionsError,
   GetTaskVariantRevisionsParams,
@@ -595,7 +652,6 @@ export type {
   Iso6391Alpha2,
   LanguageSelection,
 } from './languages/language-selection';
-export type { CoarseLocation, H3Cell } from './location';
 /** Inferred type of {@link GroupSchema}. @deprecated */
 export type GroupType = z.infer<typeof GroupSchema>;
 /** Inferred type of {@link LegalInfoSchema}. @deprecated */
