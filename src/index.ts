@@ -38,7 +38,10 @@ import {
   SaveOrgInformationErrorSchema,
   SaveOrgInformationParamsSchema,
 } from './firebase-functions/save-org-information';
-import { SaveSurveyResponsesParamsSchema } from './firebase-functions/save-survey-responses';
+import {
+  SaveSurveyResponsesParamsSchema,
+  SurveyResponseValueSchema,
+} from './firebase-functions/save-survey-responses';
 import {
   CreateTaskVariantErrorSchema,
   CreateTaskVariantParamsSchema,
@@ -550,6 +553,7 @@ export {
   SaveSurveyResponsesParamsSchema,
   SchoolSchema,
   StatSchema,
+  SurveyResponseValueSchema,
   TimestampSchema,
   UpdateTaskVariantErrorSchema,
   UpdateTaskVariantParamsSchema,
