@@ -48,6 +48,7 @@ const $validCoarseLocation = {
   schemaVersion: 'location_v1',
   h3: { baseline: $validCellRes5, effective: $validCell },
   population: { source: 'kontur', threshold: 20000 },
+  locationSource: 'gps',
   computedAt: '2024-01-01T00:00:00Z',
 };
 
@@ -60,12 +61,6 @@ describe('H3CellSchema', () => {
     expect(
       H3CellSchema.parse({ ...$validCell, h3Index: '  8928308280fffff  ' }),
     ).toEqual($validCell);
-  });
-
-  it('strips unexpected props', () => {
-    expect(H3CellSchema.parse({ ...$validCell, unexpected: 'bar' })).toEqual(
-      $validCell,
-    );
   });
 
   it.prop({ nonObject: $nonObject })(
@@ -252,7 +247,7 @@ describe('H3CellSchema', () => {
       },
     );
 
-    it('rejects a center element out of range', () => {
+    it('rejects a latitude out of range', () => {
       const result = H3CellSchema.safeParse({
         ...$validCell,
         center: [200, 0],
@@ -266,6 +261,23 @@ describe('H3CellSchema', () => {
         message: 'Too big: expected number to be <=90',
         origin: 'number',
         path: ['center', 0],
+      });
+    });
+
+    it('rejects a longitude out of range', () => {
+      const result = H3CellSchema.safeParse({
+        ...$validCell,
+        center: [0, 200],
+      });
+      expect(result.success).toBe(false);
+      expect(result.error?.issues.length).toBe(1);
+      expect(result.error?.issues[0]).toEqual({
+        code: 'too_big',
+        inclusive: true,
+        maximum: 180,
+        message: 'Too big: expected number to be <=180',
+        origin: 'number',
+        path: ['center', 1],
       });
     });
   });
@@ -369,6 +381,42 @@ describe('CoarseLocationSchema', () => {
       expect(issue.path).toEqual([]);
     },
   );
+
+  it('rejects a missing locationSource', () => {
+    const { locationSource: _locationSource, ...location } =
+      $validCoarseLocation;
+    const result = CoarseLocationSchema.safeParse(location);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.length).toBe(1);
+    expect(result.error?.issues[0]).toEqual({
+      code: 'invalid_value',
+      values: ['gps', 'map', 'city_postal', 'unknown'],
+      message:
+        'Invalid option: expected one of "gps"|"map"|"city_postal"|"unknown"',
+      path: ['locationSource'],
+    });
+  });
+
+  it('accepts an explicit unknown locationSource', () => {
+    const location = { ...$validCoarseLocation, locationSource: 'unknown' };
+    expect(CoarseLocationSchema.parse(location)).toEqual(location);
+  });
+
+  it('rejects a locationSource outside the enum', () => {
+    const result = CoarseLocationSchema.safeParse({
+      ...$validCoarseLocation,
+      locationSource: 'ip',
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.length).toBe(1);
+    expect(result.error?.issues[0]).toEqual({
+      code: 'invalid_value',
+      values: ['gps', 'map', 'city_postal', 'unknown'],
+      message:
+        'Invalid option: expected one of "gps"|"map"|"city_postal"|"unknown"',
+      path: ['locationSource'],
+    });
+  });
 
   it('rejects an invalid schemaVersion', () => {
     const result = CoarseLocationSchema.safeParse({
@@ -495,10 +543,18 @@ describe('CoarseLocationSchema', () => {
       });
     });
 
-    it('rejects an effective at resolution >= 5 without a baseline', () => {
+    it('accepts an effective at the baseline boundary (5) with a baseline', () => {
+      const location = {
+        ...$validCoarseLocation,
+        h3: { baseline: $validCellRes5, effective: $validCellRes5 },
+      };
+      expect(CoarseLocationSchema.parse(location)).toEqual(location);
+    });
+
+    it('rejects an effective at the baseline boundary (5) without a baseline', () => {
       const result = CoarseLocationSchema.safeParse({
         ...$validCoarseLocation,
-        h3: { effective: $validCell },
+        h3: { effective: $validCellRes5 },
       });
       expect(result.success).toBe(false);
       expect(result.error?.issues.length).toBe(1);

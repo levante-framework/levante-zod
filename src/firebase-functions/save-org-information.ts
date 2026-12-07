@@ -24,6 +24,11 @@ export const SaveOrgInformationParamsSchema = z.object({
   responses: z.record(z.string(), z.unknown()),
   /** `draft` for Next/Save; `complete` for Submit. */
   status: z.enum(['draft', 'complete']),
+  /**
+   * Page left open, matching the dashboard form's current page.
+   * `0` is the first page. Omitted by saves made before this field existed.
+   */
+  pageIndex: z.number().int().nonnegative().optional(),
 });
 
 /** Inferred type of {@link SaveOrgInformationParamsSchema}. */

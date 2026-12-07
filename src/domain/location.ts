@@ -1,6 +1,6 @@
 import { cellToLatLng, getResolution, isValidCell } from 'h3-js';
 import * as z from 'zod';
-import { NonEmptyStringSchema } from './shared/non-empty-string';
+import { NonEmptyStringSchema } from '../shared/non-empty-string';
 
 /**
  * Max allowed deviation, in decimal degrees, between a cell's stored `center`
@@ -93,6 +93,12 @@ export const CoarseLocationSchema = z
       source: z.enum(['kontur', 'worldpop']),
       threshold: z.int().positive(),
     }),
+    /**
+     * How the participant supplied the place. Distinct from
+     * `population.source`, which is the dataset used to count the cell.
+     * `unknown` is stored when the task has no gps, map, or city/postal mode.
+     */
+    locationSource: z.enum(['gps', 'map', 'city_postal', 'unknown']),
     computedAt: z.iso.datetime(),
   })
   .superRefine((value, ctx) => {

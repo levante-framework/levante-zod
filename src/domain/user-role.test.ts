@@ -38,6 +38,9 @@ const $nonObject = fc
 /** Arbitrary: a non-string value (incl. `undefined`; `siteId` is required). */
 const $nonString = fc.anything().filter((v) => typeof v !== 'string');
 
+/** Arbitrary: a valid `siteId` (non-empty, and not the reserved `'any'`). */
+const $siteId = $nonEmptyString.filter((s) => s !== 'any');
+
 /** Fixture: a valid site-scoped role. */
 const $validSiteRole = {
   role: 'site_admin',
@@ -59,7 +62,7 @@ describe('siteRole', () => {
 
   it.prop({
     role: $allSiteRole,
-    siteId: $nonEmptyString,
+    siteId: $siteId,
     siteName: $nonEmptyString,
   })('accepts valid site-scoped roles', ({ role, siteId, siteName }) => {
     const result = schema.safeParse({ role, siteId, siteName });
@@ -120,6 +123,18 @@ describe('siteRole', () => {
         expect(result.error?.issues[0].path).toEqual(['siteId']);
       },
     );
+
+    it('rejects a siteId of "any" (reserved for super_admin)', () => {
+      const result = schema.safeParse({ ...$validSiteRole, siteId: 'any' });
+      expect(result.success).toBe(false);
+      expect(result.error?.issues).toEqual([
+        {
+          code: 'custom',
+          message: 'The "any" site is reserved for the super_admin role',
+          path: ['siteId'],
+        },
+      ]);
+    });
   });
 
   describe('invalid siteName', () => {
@@ -200,6 +215,58 @@ describe('SuperAdminRoleSchema', () => {
       },
     ]);
   });
+
+  // NB: unlike the site-scoped roles, `SuperAdminRoleSchema` is hand-written
+  // rather than built from the `siteRole` factory, so its optional `siteName`
+  // needs its own field-level coverage here.
+  describe('siteName', () => {
+    it.prop({ siteName: $nonEmptyString })(
+      'accepts a valid siteName',
+      ({ siteName }) => {
+        const result = SuperAdminRoleSchema.safeParse({
+          ...$validSuperAdminRole,
+          siteName,
+        });
+        expect(result.success).toBe(true);
+        expect(result.data).toEqual({ ...$validSuperAdminRole, siteName });
+      },
+    );
+
+    it('rejects an empty siteName', () => {
+      const result = SuperAdminRoleSchema.safeParse({
+        ...$validSuperAdminRole,
+        siteName: '',
+      });
+      expect(result.success).toBe(false);
+      expect(result.error?.issues).toEqual([
+        {
+          code: 'too_small',
+          inclusive: true,
+          message: 'Too small: expected string to have >=1 characters',
+          origin: 'string',
+          minimum: 1,
+          path: ['siteName'],
+        },
+      ]);
+    });
+
+    it.prop({ siteName: $definedNonString })(
+      'rejects a non-string siteName',
+      ({ siteName }) => {
+        const result = SuperAdminRoleSchema.safeParse({
+          ...$validSuperAdminRole,
+          siteName,
+        });
+        expect(result.success).toBe(false);
+        expect(result.error?.issues.length).toBe(1);
+        expect(result.error?.issues[0].code).toEqual('invalid_type');
+        expect(result.error?.issues[0].message).toMatch(
+          /^Invalid input: expected string/,
+        );
+        expect(result.error?.issues[0].path).toEqual(['siteName']);
+      },
+    );
+  });
 });
 
 describe('AdminRoleSchema', () => {
@@ -211,7 +278,7 @@ describe('AdminRoleSchema', () => {
 
   it.prop({
     role: $adminSiteRole,
-    siteId: $nonEmptyString,
+    siteId: $siteId,
     siteName: $nonEmptyString,
   })('accepts valid admin site-scoped roles', ({ role, siteId, siteName }) => {
     const result = AdminRoleSchema.safeParse({ role, siteId, siteName });
@@ -246,7 +313,7 @@ describe('UserRoleSchema', () => {
 
   it.prop({
     role: $allSiteRole,
-    siteId: $nonEmptyString,
+    siteId: $siteId,
     siteName: $nonEmptyString,
   })('accepts valid site-scoped roles', ({ role, siteId, siteName }) => {
     const result = UserRoleSchema.safeParse({ role, siteId, siteName });
