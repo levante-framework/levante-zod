@@ -8,12 +8,12 @@ import {
   LinkUsersCsvSchema,
 } from './csv/link-users-csv';
 import { combineUsersCsvIssues } from './csv/util';
-import { CoarseLocationSchema, H3CellSchema } from './domain/location';
 import {
   AssignmentConditionGroupSchema,
   AssignmentConditionRuleSchema,
   AssignmentConditionsSchema,
 } from './domain/assignment-conditions';
+import { CoarseLocationSchema, H3CellSchema } from './domain/location';
 import {
   FirebaseErrorSchema,
   FunctionsErrorSchema,
@@ -38,6 +38,10 @@ import {
   SaveOrgInformationErrorSchema,
   SaveOrgInformationParamsSchema,
 } from './firebase-functions/save-org-information';
+import {
+  SaveSurveyResponsesParamsSchema,
+  SurveyResponseValueSchema,
+} from './firebase-functions/save-survey-responses';
 import {
   CreateTaskVariantErrorSchema,
   CreateTaskVariantParamsSchema,
@@ -546,8 +550,10 @@ export {
   ReadOrgSchema,
   SaveOrgInformationErrorSchema,
   SaveOrgInformationParamsSchema,
+  SaveSurveyResponsesParamsSchema,
   SchoolSchema,
   StatSchema,
+  SurveyResponseValueSchema,
   TimestampSchema,
   UpdateTaskVariantErrorSchema,
   UpdateTaskVariantParamsSchema,
@@ -633,6 +639,12 @@ export type {
   SaveOrgInformationParams,
   SaveOrgInformationResult,
 } from './firebase-functions/save-org-information';
+export type {
+  SaveSurveyResponsesParams,
+  SaveSurveyResponsesResult,
+  SurveyResponseScalar,
+  SurveyResponseValue,
+} from './firebase-functions/save-survey-responses';
 export type {
   GetTaskVariantRevisionsError,
   GetTaskVariantRevisionsParams,
