@@ -8,12 +8,12 @@ import {
   LinkUsersCsvSchema,
 } from './csv/link-users-csv';
 import { combineUsersCsvIssues } from './csv/util';
-import { CoarseLocationSchema, H3CellSchema } from './domain/location';
 import {
   AssignmentConditionGroupSchema,
   AssignmentConditionRuleSchema,
   AssignmentConditionsSchema,
 } from './domain/assignment-conditions';
+import { CoarseLocationSchema, H3CellSchema } from './domain/location';
 import {
   FirebaseErrorSchema,
   FunctionsErrorSchema,
