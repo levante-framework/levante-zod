@@ -326,9 +326,8 @@ describe('SaveSurveyResponsesParamsSchema', () => {
     if (!result.success) {
       expect(result.error.issues).toEqual([
         {
-          code: 'invalid_type',
-          expected: 'string',
-          message: 'Invalid input: expected string, received number',
+          code: 'custom',
+          message: 'A specific part requires a string specificId',
           path: ['surveyResponses', 'surveyData', 'specificId'],
         },
       ]);

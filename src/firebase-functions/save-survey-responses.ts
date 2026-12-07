@@ -103,10 +103,10 @@ export const SaveSurveyResponsesParamsSchema = z
     const surveyData = data.surveyResponses.surveyData;
     if (!surveyData.isGeneral && typeof surveyData.specificId !== 'string') {
       ctx.addIssue({
-        code: 'invalid_type',
-        expected: 'string',
-        message: 'Invalid input: expected string, received number',
+        code: 'custom',
+        message: 'A specific part requires a string specificId',
         path: ['surveyResponses', 'surveyData', 'specificId'],
+        input: surveyData.specificId,
       });
     }
   });
